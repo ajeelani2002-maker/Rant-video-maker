@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 AI Video Generator</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #020617;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+}
+
+input, textarea, button {
+    width: 90%;
+    padding: 10px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+textarea {
+    height: 120px;
+}
+
+button {
+    background: #22c55e;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+video {
+    width: 100%;
+    margin-top: 15px;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🎮 Roblox Video Generator</h1>
+
+    <input type="file" id="videoUpload" accept="video/*">
+
+    <textarea id="script" placeholder="Paste your rant script here..."></textarea>
+
+    <button onclick="generateVoice()">🔊 Generate Voice</button>
+    <button onclick="recordVideo()">🎬 Create Video</button>
+
+    <video id="preview" controls></video>
+
+    <a id="downloadBtn" style="display:none;" download="video.webm">
+        <button>⬇️ Download Video</button>
+    </a>
+</div>
+
+<script>
+let audioStream;
+
+function generateVoice() {
+    let text = document.getElementById("script").value;
+    if (!text) return alert("Enter script first");
+
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    speechSynthesis.speak(speech);
+}
+
+async function recordVideo() {
+    const file = document.getElementById("videoUpload").files[0];
+    const text = document.getElementById("script").value;
+
+    if (!file || !text) {
+        alert("Upload video and script first");
+        return;
+    }
+
+    const video = document.getElementById("preview");
+    video.src = URL.createObjectURL(file);
+
+    const stream = video.captureStream();
+    const recorder = new MediaRecorder(stream);
+
+    let chunks = [];
+
+    recorder.ondataavailable = e => chunks.push(e.data);
+
+    recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+
+        document.getElementById("downloadBtn").href = url;
+        document.getElementById("downloadBtn").style.display = "block";
+    };
+
+    video.play();
+
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.rate = 1;
+
+    speechSynthesis.speak(speech);
+
+    recorder.start();
+
+    speech.onend = () => {
+        recorder.stop();
+    };
+}
+</script>
+
+</body>
+      </html>
